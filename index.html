@@ -69,6 +69,7 @@ h1{font-size:clamp(40px,6.4vw,58px)}h2{font-size:clamp(30px,4vw,38px)}
 .seats i{width:14px;height:14px;border-radius:50%;background:var(--sea);display:block}
 .slot[aria-pressed=true]{border-color:var(--red);background:light-dark(#fff1f1,#331417)}
 .seats i:nth-child(2){background:var(--red)}.seats i:nth-child(3){background:var(--gold)}
+.seats i.off{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
 .slot:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .ticket{position:sticky;top:16px;background:var(--card);border-radius:18px;padding:22px;border:2px dashed var(--red);background-image:linear-gradient(90deg,transparent calc(50% - 7px),var(--red) calc(50% - 7px),var(--red) calc(50% + 7px),transparent calc(50% + 7px));background-size:100% 10px;background-repeat:no-repeat}
@@ -221,6 +222,15 @@ const now = new Date();
 let day = (DAYS.find(d => new Date(d[0]+"T18:00:00") > now) || DAYS[0])[0];
 let slot = null, done = null, draft = {nom:"",telephone:"",vehicule:""};
 const isPast = (d,t) => new Date(d+"T"+t+":00") <= now;
+/* ===== À COMPLÉTER ===== URL de l'application Web Google Apps Script (se termine par /exec) */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwxA0nKy9RrJNx9NAFJbx_bm80QzgAmUWRSkorbLvDX9NRUCVmNrHshAHw3AgT1AydNJA/exec";
+const MAX = 3;
+let counts = {};
+const label = k => { const [d,a] = k.split(" "); const x = DAYS.find(y=>y[0]===d); return x[1]+" "+x[2]+" · "+fmt(a); };
+async function loadCounts(){
+  if(!SHEET_URL) return;
+  try{ const r = await fetch(SHEET_URL); const j = await r.json(); if(j && j.counts){ counts = j.counts; renderSlots(); } }catch{}
+}
 const short = k => { const [d,a] = k.split(" "); return DAYS.find(x=>x[0]===d)[2]+" "+fmt(a); };
 const motifOf = (k,nom) => ("CW "+short(k)+" "+nom.trim().split(/\s+/).pop()).toUpperCase().slice(0,40);
 
@@ -229,11 +239,13 @@ function renderDays(){
 }
 function renderSlots(){
   slotsEl.innerHTML = TIMES.map(([a,b]) => {
-    const past = isPast(day,a), key = day+" "+a;
-    return `<button class="slot" data-k="${key}" aria-pressed="${slot===key}" ${past?"disabled":""}>
+    const key = day+" "+a, past = isPast(day,a);
+    const taken = Math.min(MAX, Number(counts[label(key)]) || 0), left = MAX - taken, full = left <= 0;
+    const txt = past ? "Créneau passé" : full ? "Complet" : "Jusqu'à "+fmt(b)+" · "+left+(left>1?" places restantes":" place restante");
+    return `<button class="slot" data-k="${key}" aria-pressed="${slot===key}" ${past||full?"disabled":""}>
       <span class="t">${fmt(a)}</span>
-      <span class="d">${past?"Créneau passé":"Jusqu'à "+fmt(b)+" · 3 places"}</span>
-      <span class="seats" aria-hidden="true"><i></i><i></i><i></i></span></button>`;
+      <span class="d">${txt}</span>
+      <span class="seats" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<left?"":"off"}"></i>`).join("")}</span></button>`;
   }).join("");
 }
 function recap(k){
@@ -253,7 +265,7 @@ function renderTicket(msg){
     return;
   }
   if(!slot){
-    ticket.innerHTML = `<h3>Votre réservation</h3><p class="empty">Choisissez un jour puis un horaire pour réserver.</p>`;
+    ticket.innerHTML = `<h3>Votre réservation</h3><p class="empty">Choisissez un jour puis un horaire pour réserver.</p>${msg?`<p class="err" role="alert">${esc(msg)}</p>`:""}`;
     return;
   }
   ticket.innerHTML = `<h3>Votre réservation</h3>${recap(slot)}
@@ -290,11 +302,22 @@ ticket.addEventListener("submit", async e => {
   if(tel.length < 10) return renderTicket("Indiquez un numéro de téléphone valide.");
   const data = {creneau: slot, nom, telephone: draft.telephone.trim(), vehicule: draft.vehicule.trim(), motif: motifOf(slot, nom)};
   const btn = ticket.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Envoi…";
+  const netlify = () => fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body: new URLSearchParams({"form-name":"reservation", ...data, creneau: label(slot)}).toString()});
   try{
-    const r = await fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
-      body: new URLSearchParams({"form-name":"reservation", ...data, creneau: LONG[slot.split(" ")[0]]+" "+fmt(slot.split(" ")[1])}).toString()});
-    if(!r.ok) throw 0;
-    done = data; draft = {nom:"",telephone:"",vehicule:""}; renderTicket();
+    if(SHEET_URL){
+      const r = await fetch(SHEET_URL, {method:"POST", body: JSON.stringify({...data, creneau: label(slot)})});
+      const j = await r.json();
+      if(j.counts) counts = j.counts;
+      if(!j.ok){
+        if(j.error === "full"){ slot = null; renderSlots(); return renderTicket("Désolé, ce créneau vient d'être complété. Choisissez-en un autre."); }
+        throw 0;
+      }
+      netlify().catch(()=>{});
+    } else {
+      const r = await netlify(); if(!r.ok) throw 0;
+    }
+    done = data; draft = {nom:"",telephone:"",vehicule:""}; renderSlots(); renderTicket();
   }catch{ renderTicket("L'envoi n'a pas fonctionné. Réessayez, ou contactez-nous au 07 67 87 84 26."); }
 });
 document.addEventListener("click", async e => {
@@ -305,7 +328,8 @@ document.addEventListener("click", async e => {
   catch{ c.textContent = "Copie impossible"; }
   setTimeout(()=>{ if(c.isConnected) c.textContent = old; }, 1800);
 });
-renderDays(); renderSlots(); renderTicket();
+renderDays(); renderSlots(); renderTicket(); loadCounts();
+setInterval(loadCounts, 60000);
 }
 
 </script>
