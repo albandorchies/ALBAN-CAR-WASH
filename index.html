@@ -259,8 +259,8 @@ const daysEl = document.getElementById("days"), slotsEl = document.getElementByI
 
 /* URL de l'application Web Google Apps Script */
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbwxA0nKy9RrJNx9NAFJbx_bm80QzgAmUWRSkorbLvDX9NRUCVmNrHshAHw3AgT1AydNJA/exec";
-const MAX = 3, PRIX = 10;
-const PAIEMENTS = ["Wero", "Virement", "Espèces sur place"];
+let MAX = 3, PRIX = 10;
+let PAIEMENTS = ["Wero", "Virement", "Espèces sur place"];
 
 const CARS = {
   "Renault":["Clio","Captur","Mégane","Austral","Arkana","Twingo","Scénic","Kangoo","Zoe","Kadjar","Espace","Trafic","Laguna"],
@@ -299,7 +299,16 @@ let counts = {};
 const label = k => { const [d,a] = k.split(" "); const x = DAYS.find(y=>y[0]===d); return x[1]+" "+x[2]+" · "+fmt(a); };
 async function loadCounts(){
   if(!SHEET_URL) return;
-  try{ const r = await fetch(SHEET_URL); const j = await r.json(); if(j && j.counts){ counts = j.counts; renderSlots(); } }catch{}
+  try{
+    const r = await fetch(SHEET_URL); const j = await r.json();
+    if(j && j.counts){
+      counts = j.counts;
+      if(Number(j.max) > 0) MAX = Number(j.max);
+      if(Number(j.prix) > 0) PRIX = Number(j.prix);
+      if(Array.isArray(j.paiements) && j.paiements.length) PAIEMENTS = j.paiements.map(String);
+      renderSlots(); if(slot && !done && !ticket.querySelector("#resa input:focus")) renderTicket();
+    }
+  }catch{}
 }
 const short = k => { const [d,a] = k.split(" "); return DAYS.find(x=>x[0]===d)[2]+" "+fmt(a); };
 const motifOf = (k,nom) => ("CW "+short(k)+" "+nom.trim().split(/\s+/).pop()).toUpperCase().slice(0,40);
@@ -329,7 +338,7 @@ function renderSlots(){
     return `<button class="slot" data-k="${key}" aria-pressed="${slot===key}" ${past||full?"disabled":""}>
       <span class="t">${fmt(a)}</span>
       <span class="d">${txt}</span>
-      <span class="seats" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<left?"":"off"}"></i>`).join("")}</span></button>`;
+      <span class="seats" aria-hidden="true">${Array.from({length:MAX},(_,i)=>`<i class="${i<left?"":"off"}"></i>`).join("")}</span></button>`;
   }).join("");
 }
 function recap(k, montant){
