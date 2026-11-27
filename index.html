@@ -207,7 +207,7 @@ footer{text-align:center;font-size:14px;color:var(--mute);padding:20px 16px}
         <h3>Par virement</h3>
         <p>Titulaire : <b>Alban Dorchies</b></p>
         <button class="copy s" data-copy="FR7616807004113740159219550">Copier l'IBAN</button>
-        <ol class="steps"><li>Copiez l'IBAN avec le bouton.</li><li>Collez-le dans l'appli de votre banque et envoyez 10 € (7 € avec un bon fidélité).</li><li>Mettez votre motif dans le libellé du virement.</li></ol>
+        <ol class="steps"><li>Copiez l'IBAN avec le bouton.</li><li>Collez-le dans l'appli de votre banque et envoyez 10 €.</li><li>Mettez votre motif dans le libellé du virement.</li></ol>
       </div>
       <div class="pcard cashc">
         <h3>En espèces sur place</h3>
@@ -224,8 +224,8 @@ footer{text-align:center;font-size:14px;color:var(--mute);padding:20px 16px}
     <div>
       <h2 id="t-fid">Fidélité : -30 % sur votre prochain lavage</h2>
       <div class="coupon"><b>-30 %</b><span>7 € au lieu de 10 €</span></div>
-      <p>Inscrivez-vous en une minute : vous recevez tout de suite un code personnel, aussi envoyé par mail. Indiquez-le dans le champ « Bon de réduction » lors de votre prochaine réservation.</p>
-      <p class="note">Un code par personne, valable pour un lavage.</p>
+      <p>Inscrivez-vous en une minute. Avant votre prochain lavage, vous recevrez par mail votre code promo nominatif : -30 % sur ce lavage.</p>
+      <p class="note">Un code par personne, à votre nom, valable pour un lavage.</p>
     </div>
     <div class="fidcard" id="fid" aria-live="polite"></div>
   </div>
@@ -377,7 +377,6 @@ function renderTicket(msg){
         <legend>Mode de paiement</legend>
         <div class="radios">${PAIEMENTS.map(p=>`<label><input type="radio" name="paiement" value="${esc(p)}" ${pay===p?"checked":""}>${p==="Espèces sur place"?"Espèces sur place (à régler à votre arrivée)":esc(p)}</label>`).join("")}</div>
       </fieldset>
-      <label>Bon de réduction <span class="opt">facultatif, ex. BAALB-7K2Q</span><input name="bon" autocapitalize="characters" value="${esc(draft.bon)}"></label>
       <button class="pay" type="submit">${pay==="Espèces sur place" ? "Confirmer ma réservation (espèces sur place)" : "Réserver ce créneau"}</button>
       ${msg?`<p class="err" role="alert">${esc(msg)}</p>`:""}
     </form>`;
@@ -424,8 +423,7 @@ ticket.addEventListener("submit", async e => {
   if(needOther() && draft.autre.trim().length < 2) return renderTicket("Précisez la marque ou le modèle de votre véhicule.");
   if(!draft.couleur) return renderTicket("Choisissez la couleur de votre véhicule.");
   if(!draft.paiement) return renderTicket("Choisissez votre mode de paiement.");
-  const bon = draft.bon.trim().toUpperCase();
-  const data = {creneau: slot, nom, telephone: draft.telephone.trim(), vehicule: vehicleText(), paiement: draft.paiement, bon, motif: motifOf(slot, nom)};
+  const data = {creneau: slot, nom, telephone: draft.telephone.trim(), vehicule: vehicleText(), paiement: draft.paiement, motif: motifOf(slot, nom)};
   const btn = ticket.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Envoi…";
   const netlify = () => fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
       body: new URLSearchParams({"form-name":"reservation", ...data, creneau: label(slot)}).toString()});
@@ -456,10 +454,9 @@ const COMMUNES = ["Savignac-les-Églises","Sarliac-sur-l'Isle","Mayac","Cubjac-A
 const METIERS = ["Commerçant(e)","Artisan","Agriculteur / viticulteur","Enseignant(e)","Santé (médecin, infirmier…)","Mairie / services publics","Employé(e)","Cadre","Chef(fe) d'entreprise","Indépendant(e)","Étudiant(e)","Retraité(e)"];
 function renderFid(msg){
   if(fid.code){
-    fidEl.innerHTML = `<h3 style="margin:0">${fid.deja ? "Vous êtes déjà inscrit(e) !" : "Bienvenue dans la fidélité !"}</h3>
-      <p>Votre code -30 % :</p><span class="code">${esc(fid.code)}</span>
-      <button class="copy" data-copy="${esc(fid.code)}">Copier le code</button>
-      <p class="note">${fid.deja ? "C'est le code déjà associé à votre adresse." : "Nous vous l'avons aussi envoyé par mail."} Indiquez-le dans « Bon de réduction » lors de votre prochaine réservation : 7 € au lieu de 10 €.</p>`;
+    fidEl.innerHTML = `<h3 style="margin:0 0 8px">${fid.deja ? "Vous êtes déjà inscrit(e) !" : "C'est fait, merci " + esc(fid.nom.trim().split(/\s+/)[0]) + " !"}</h3>
+      <p class="cash"><b>Vous recevrez un mail avant votre prochain lavage</b> avec votre code promo nominatif : -30 % sur ce lavage, soit 7 € au lieu de 10 €.</p>
+      <p class="note">Il sera envoyé à ${esc(fid.email.trim())}. Pensez à vérifier vos courriers indésirables.</p>`;
     return;
   }
   if(!fid.open){
@@ -478,7 +475,7 @@ function renderFid(msg){
       <datalist id="metiers">${METIERS.map(m=>`<option value="${esc(m)}">`).join("")}</datalist>
       <datalist id="communes">${COMMUNES.map(m=>`<option value="${esc(m)}">`).join("")}</datalist>
       <label class="check"><input type="checkbox" name="ok" ${fid.ok?"checked":""}><span>J'accepte que l'équipe BAAL B conserve ces informations pour le programme fidélité et me recontacte. Je peux demander leur suppression à tout moment au 07 67 87 84 26.</span></label>
-      <button class="pay" type="submit">Recevoir mon bon -30 %</button>
+      <button class="pay" type="submit">Valider mon inscription</button>
       ${msg?`<p class="err" role="alert">${esc(msg)}</p>`:""}
     </form>`;
 }
@@ -490,14 +487,14 @@ fidEl.addEventListener("submit", async e => {
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fid.email.trim())) return renderFid("Indiquez une adresse email valide.");
   if(fid.profession.trim().length < 2) return renderFid("Indiquez votre profession ou fonction.");
   if(fid.commune.trim().length < 2) return renderFid("Indiquez la commune où vous travaillez.");
-  if(!fid.ok) return renderFid("Cochez la case d'accord pour recevoir votre bon.");
+  if(!fid.ok) return renderFid("Cochez la case d'accord pour valider votre inscription.");
   if(!SHEET_URL) return renderFid("L'inscription n'est pas encore ouverte. Réessayez plus tard.");
   const btn = fidEl.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Envoi…";
   try{
     const r = await fetch(SHEET_URL, {method:"POST", body: JSON.stringify({type:"fidelite", nom:fid.nom.trim(), email:fid.email.trim(), telephone:fid.telephone.trim(), profession:fid.profession.trim(), structure:fid.structure.trim(), commune:fid.commune.trim(), consentement:true})});
     const j = await r.json();
-    if(!j.ok || !j.code) throw 0;
-    fid.code = j.code; fid.deja = !!j.deja; renderFid();
+    if(!j.ok) throw 0;
+    fid.code = "ok"; fid.deja = !!j.deja; renderFid();
   }catch{ renderFid("L'envoi n'a pas fonctionné. Réessayez dans un instant."); }
 });
 
