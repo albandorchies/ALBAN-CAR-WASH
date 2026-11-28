@@ -316,7 +316,7 @@ const motifOf = (k,nom) => ("CW "+short(k)+" "+nom.trim().split(/\s+/).pop()).to
 const now = new Date();
 let day = (DAYS.find(d => new Date(d[0]+"T18:00:00") > now) || DAYS[0])[0];
 let slot = null, done = null;
-const blank = () => ({nom:"",telephone:"",marque:"",modele:"",couleur:"",autre:"",paiement:"",bon:""});
+const blank = () => ({nom:"",telephone:"",email:"",marque:"",modele:"",couleur:"",autre:"",paiement:"",bon:""});
 let draft = blank();
 const isPast = (d,t) => new Date(d+"T"+t+":00") <= now;
 
@@ -362,6 +362,10 @@ function renderTicket(msg){
       <span class="motif">${esc(done.motif)}</span>
       <button class="copy" data-copy="${esc(done.motif)}">Copier le motif</button>
       <a class="pay" href="${done.paiement === "Wero" ? "#paiement" : "#virement"}" style="margin-top:10px">Payer maintenant</a>`}
+      ${done.email && done.mail ? `<p class="note">Un récapitulatif a été envoyé à <b>${esc(done.email)}</b>. Pensez à vérifier vos courriers indésirables.</p>`
+        : `<p class="note"><b>${done.email ? "Le mail n'a pas pu partir." : "Pas d'email ?"}</b> Gardez ce récapitulatif : faites une capture d'écran ou ajoutez le rendez-vous à votre agenda.</p>`}
+      <a class="copy" href="${esc(gcalUrl(done))}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Ajouter à Google Agenda</a>
+      <button class="copy" id="ics">Ajouter à mon agenda (iPhone, Outlook…)</button>
       <a class="copy" href="#fidelite" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:6px 12px">Je veux me fidéliser : -30 % au prochain lavage</a>
       <button class="copy" id="again">Réserver pour une autre voiture</button>`;
     return;
@@ -375,6 +379,7 @@ function renderTicket(msg){
     <form class="f" id="resa" novalidate>
       <label>Nom et prénom<input name="nom" autocomplete="name" required value="${esc(draft.nom)}"></label>
       <label>Téléphone<input name="telephone" type="tel" autocomplete="tel" inputmode="tel" required value="${esc(draft.telephone)}"></label>
+      <label>Email <span class="opt">facultatif, pour recevoir le récapitulatif</span><input name="email" type="email" autocomplete="email" inputmode="email" value="${esc(draft.email)}"></label>
       <fieldset>
         <legend>Votre véhicule</legend>
         <label>Marque<select name="marque">${opts([...Object.keys(CARS), OTHER_BRAND], draft.marque, "Choisir la marque")}</select></label>
@@ -432,12 +437,13 @@ ticket.addEventListener("submit", async e => {
   if(needOther() && draft.autre.trim().length < 2) return renderTicket("Précisez la marque ou le modèle de votre véhicule.");
   if(!draft.couleur) return renderTicket("Choisissez la couleur de votre véhicule.");
   if(!draft.paiement) return renderTicket("Choisissez votre mode de paiement.");
-  const data = {creneau: slot, nom, telephone: draft.telephone.trim(), vehicule: vehicleText(), paiement: draft.paiement, motif: motifOf(slot, nom)};
+  if(draft.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(draft.email.trim())) return renderTicket("Vérifiez votre adresse email, ou laissez le champ vide.");
+  const data = {creneau: slot, nom, telephone: draft.telephone.trim(), vehicule: vehicleText(), paiement: draft.paiement, email: draft.email.trim(), motif: motifOf(slot, nom)};
   const btn = ticket.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Envoi…";
   const netlify = () => fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
       body: new URLSearchParams({"form-name":"reservation", ...data, creneau: label(slot)}).toString()});
   try{
-    let montant = PRIX;
+    let montant = PRIX, mail = false;
     if(SHEET_URL){
       const r = await fetch(SHEET_URL, {method:"POST", body: JSON.stringify({...data, creneau: label(slot)})});
       const j = await r.json();
@@ -449,13 +455,44 @@ ticket.addEventListener("submit", async e => {
         throw 0;
       }
       if(j.montant) montant = j.montant;
+      mail = !!j.mail;
       netlify().catch(()=>{});
     } else {
       const r = await netlify(); if(!r.ok) throw 0;
     }
-    done = {...data, montant}; draft = blank(); renderSlots(); renderTicket();
+    done = {...data, montant, mail}; draft = blank(); renderSlots(); renderTicket();
   }catch{ renderTicket("L'envoi n'a pas fonctionné. Réessayez, ou contactez-nous au 07 67 87 84 26."); }
 });
+
+/* ---------- Agenda ---------- */
+function slotTimes(k){
+  const [d,a] = k.split(" "); const [y,mo,da] = d.split("-").map(Number); const [h,mi] = a.split(":").map(Number);
+  const guess = new Date(Date.UTC(y,mo-1,da,h,mi));
+  const paris = new Date(guess.toLocaleString("en-US",{timeZone:"Europe/Paris"}));
+  const utc = new Date(guess.toLocaleString("en-US",{timeZone:"UTC"}));
+  const start = new Date(guess.getTime() - (paris - utc));
+  return [start, new Date(start.getTime() + 30*60000)];
+}
+const icsDate = t => t.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+const EV_TITLE = "Car Wash de Noël – BAAL B", EV_PLACE = "Place du 19 mars 1962, 24420 Savignac-les-Églises";
+function evDetails(r){
+  return "Lavage extérieur" + (r.vehicule ? " – " + r.vehicule : "") + ". Paiement : " + r.montant + " € (" + r.paiement + ")" + (r.paiement === "Espèces sur place" ? "" : ", motif " + r.motif) + ". Contact : 07 67 87 84 26.";
+}
+function gcalUrl(r){
+  const [a,b] = slotTimes(r.creneau);
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(EV_TITLE) + "&dates=" + icsDate(a) + "/" + icsDate(b) + "&location=" + encodeURIComponent(EV_PLACE) + "&details=" + encodeURIComponent(evDetails(r));
+}
+function downloadIcs(r){
+  const [a,b] = slotTimes(r.creneau);
+  const clean = t => String(t).replace(/([,;\\])/g,"\\$1");
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//BAAL B//Car Wash//FR","BEGIN:VEVENT",
+    "UID:" + Date.now() + "@carwash-baalb","DTSTAMP:" + icsDate(new Date()),"DTSTART:" + icsDate(a),"DTEND:" + icsDate(b),
+    "SUMMARY:" + clean(EV_TITLE),"LOCATION:" + clean(EV_PLACE),"DESCRIPTION:" + clean(evDetails(r)),
+    "BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:" + clean(EV_TITLE),"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const url = URL.createObjectURL(new Blob([ics], {type:"text/calendar;charset=utf-8"}));
+  const l = document.createElement("a"); l.href = url; l.download = "car-wash-noel.ics";
+  document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(url), 5000);
+}
 
 /* ---------- Fidélité ---------- */
 let fid = {open:false, code:"", deja:false, nom:"", email:"", telephone:"", profession:"", structure:"", commune:"", ok:false};
@@ -508,6 +545,7 @@ fidEl.addEventListener("submit", async e => {
 });
 
 document.addEventListener("click", async e => {
+  if(e.target.id === "ics" && done){ downloadIcs(done); return; }
   if(e.target.id === "again"){ done = null; slot = null; renderSlots(); renderTicket(); return; }
   if(e.target.closest('a[href="#fidelite"]') && !fid.code){ fid.open = true; renderFid(); }
   const c = e.target.closest("[data-copy]"); if(!c) return;
