@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Car Wash de Noël Savignac</title>
-<meta name="description" content="Car wash de Noël des étudiants de Savignac-les-Églises : lavage extérieur à 10 €, du 15 au 17 décembre, 16h30-18h, salle des fêtes de Savignac-les-Églises. Réservez votre créneau.">
+<meta name="description" content="Car wash de Noël des étudiants de Savignac-les-Églises : lavage extérieur à 10 € (ou 12 € avec un ticket de tombola), du 15 au 17 décembre, 16h30-18h, salle des fêtes de Savignac-les-Églises. Réservez votre créneau.">
 <meta property="og:title" content="Car Wash de Noël des étudiants de Savignac">
 <meta property="og:description" content="Lavage extérieur 10 € · 15 au 17 décembre · 16h30-18h · Salle des fêtes de Savignac-les-Églises">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f5132'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23d7262e' stroke-width='4'/%3E%3C/svg%3E">
@@ -129,6 +129,24 @@ footer{text-align:center;font-size:14px;color:var(--mute);padding:20px 16px}
 .check input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none;accent-color:var(--red)}
 .cash{background:light-dark(#fff7dc,#2c2610);border:2px solid var(--gold);border-radius:12px;padding:10px 12px;margin:8px 0 0}
 .fidbd{background:var(--card)}
+.tomb-hero{margin:10px 0 0;font-weight:600;color:#ffe7a3;max-width:34em}
+.tomb-hero b{color:#fff}
+.formules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 6px}
+.fcard{display:grid;gap:4px;text-align:start;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer}
+.fcard b{font-size:17px}.fcard span{font-size:14px;color:var(--mute)}.fcard span b{font-size:inherit;color:var(--ink)}
+.fcard .fprice{font-family:Bungee,sans-serif;font-size:28px;color:var(--sea);line-height:1}
+.fcard.tomb{border-color:var(--gold);background:light-dark(#fff7dc,#2c2610)}
+.fcard.tomb .fprice{color:var(--red)}
+.fcard[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.fradios{display:grid;gap:8px}
+.fradios label{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+.fradios label:has(input:checked){border-color:var(--red)}
+.fradios input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
+.fradios .t{display:grid;gap:1px}.fradios .t small{font-weight:400;color:var(--mute);font-size:13px}
+.fradios .p{font-family:Bungee,sans-serif;font-size:20px;white-space:nowrap}
+.ticketbox{background:light-dark(#fff7dc,#2c2610);border:2px dashed var(--red);border-radius:12px;padding:10px 12px;margin:8px 0 0}
+.ticketbox b.num{font-family:Bungee,sans-serif;font-size:22px;color:var(--red)}
+@media(max-width:560px){.formules{grid-template-columns:minmax(0,1fr)}}
 .track{margin-top:22px;padding:18px;border-radius:16px;border:2px dashed var(--line)}
 .track h3{margin:0 0 10px;font-size:17px}
 .trackf{grid-template-columns:minmax(0,1fr) auto;align-items:end}
@@ -170,7 +188,7 @@ footer{text-align:center;font-size:14px;color:var(--mute);padding:20px 16px}
     <a class="brand" href="#top">Car Wash <b>BAAL B</b></a>
     <ul>
       <li><a class="tab" href="#reserver">Réserver</a></li>
-      <li><a class="tab fid" href="#fidelite">★ Fidélité -30 %</a></li>
+      <li><a class="tab fid" href="#fidelite">★ Fidélité -20 %</a></li>
       <li><a class="tab" href="#track">Ma réservation</a></li>
       <li><a class="tab" href="#paiement">Paiement</a></li>
       <li><a class="tab" href="#infos">Infos</a></li>
@@ -185,8 +203,9 @@ footer{text-align:center;font-size:14px;color:var(--mute);padding:20px 16px}
       <h1>Le Car Wash de Noël des étudiants de Savignac</h1>
       <p>Offrez à votre voiture une toilette de fête avant les vacances. Réservez votre créneau : chaque lavage finance notre bal de promo.</p>
       <div class="price">10 € <small>lavage extérieur</small></div>
+      <p class="tomb-hero">ou <b>12 €</b> avec un ticket de tombola : tentez de gagner votre prochain lavage !</p>
       <div class="facts"><span>Du mardi 15 au jeudi 17 décembre</span><span>16h30 – 18h</span><span>Salle des fêtes de Savignac-les-Églises</span></div>
-      <div class="cta"><a class="go" href="#reserver">Réserver mon lavage</a><a class="fidgo" href="#fidelite"><b>★</b>Carte fidélité : -30 %</a></div>
+      <div class="cta"><a class="go" href="#reserver">Réserver mon lavage</a><a class="fidgo" href="#fidelite"><b>★</b>Carte fidélité : -20 %</a></div>
     </div>
     <svg class="car" viewBox="0 0 420 220" role="img" aria-label="Une voiture couverte de mousse qui traverse l'écran">
       <g fill="#fff">
@@ -222,12 +241,16 @@ footer{text-align:center;font-size:14px;color:var(--mute);padding:20px 16px}
     <section aria-labelledby="t-res">
       <h2 id="t-res">Réservez votre lavage</h2>
       <p class="lead">3 voitures maximum par créneau de 30 minutes. Les places sont limitées.</p>
+      <div class="formules" role="group" aria-label="Nos deux formules">
+        <button type="button" class="fcard" data-formule="simple"><span class="fprice">10 €</span><b>Lavage</b><span>Lavage extérieur de votre voiture.</span></button>
+        <button type="button" class="fcard tomb" data-formule="tombola"><span class="fprice">12 €</span><b>Lavage + ticket de tombola</b><span>Le même lavage, plus un ticket pour gagner <b>votre prochain lavage offert</b>. Tirage le vendredi 18 décembre, le gagnant est prévenu par mail.</span></button>
+      </div>
       <p class="step"><i>1</i>Choisissez le jour</p>
       <div class="days" role="tablist" aria-label="Jour" id="days"></div>
       <p class="step"><i>2</i>Choisissez l'heure</p>
       <div class="slots" id="slots"></div>
-      <p class="step"><i>3</i>Remplissez vos informations <span class="opt" style="font-weight:400">dans le cadre « Votre réservation »</span></p>
-      <div class="fidban"><p>Venez souvent ? <b>-30 %</b> sur votre prochain lavage avec la carte fidélité.</p><a href="#fidelite">Je m'inscris</a></div>
+      <p class="step"><i>3</i>Choisissez votre formule et remplissez vos informations (cadre « Votre réservation »)</p>
+      <div class="fidban"><p>Venez souvent ? <b>-20 %</b> sur votre prochain lavage avec la carte fidélité.</p><a href="#fidelite">Je m'inscris</a></div>
       <div class="track" id="track">
         <h3>Déjà réservé ? Suivez votre réservation</h3>
         <form class="f trackf" id="trackform" novalidate>
@@ -243,7 +266,7 @@ footer{text-align:center;font-size:14px;color:var(--mute);padding:20px 16px}
 
 <section class="band paybd" id="paiement" aria-labelledby="t-pay">
   <div class="wrap">
-    <h2 id="t-pay">Payer votre lavage : 10 €</h2>
+    <h2 id="t-pay">Payer votre lavage : 10 € ou 12 €</h2>
     <p class="lead">Au moment de réserver, choisissez votre mode de paiement : Wero, virement ou espèces sur place. Pour Wero et le virement, indiquez le motif de votre réservation (ex. « CW 15/12 16h30 DUPONT ») pour qu'on retrouve votre paiement.</p>
     <p class="cash" style="max-width:820px"><b>Votre réservation est validée à réception du paiement.</b> Avec Wero ou le virement, la place est bloquée <span class="delai">12</span> h : sans paiement dans ce délai, elle est libérée pour un autre client. En espèces, la place est réservée et vous réglez sur place.</p>
     <div class="pgrid">
@@ -259,18 +282,18 @@ footer{text-align:center;font-size:14px;color:var(--mute);padding:20px 16px}
         <p class="big">07 67 87 84 26</p>
         <a class="pay" href="https://share.wero-wallet.eu/p/1/c/MxdlUM3i5p" target="_blank" rel="noopener">Payer avec Wero</a>
         <button class="copy s" data-copy="0767878426">Copier le numéro</button>
-        <ol class="steps"><li>Scannez le QR code, touchez « Payer avec Wero » sur téléphone, ou envoyez au 07 67 87 84 26.</li><li>Montant : 10 €.</li><li>Mettez votre motif en message.</li></ol>
+        <ol class="steps"><li>Scannez le QR code, touchez « Payer avec Wero » sur téléphone, ou envoyez au 07 67 87 84 26.</li><li>Montant : 10 € (ou 12 € avec la tombola).</li><li>Mettez votre motif en message.</li></ol>
       </div>
       <div class="pcard vir" id="virement">
         <h3>Par virement</h3>
         <p>Titulaire : <b>Alban Dorchies</b></p>
         <button class="copy s" data-copy="FR7616807004113740159219550">Copier l'IBAN</button>
-        <ol class="steps"><li>Copiez l'IBAN avec le bouton.</li><li>Collez-le dans l'appli de votre banque et envoyez 10 €.</li><li>Mettez votre motif dans le libellé du virement.</li></ol>
+        <ol class="steps"><li>Copiez l'IBAN avec le bouton.</li><li>Collez-le dans l'appli de votre banque et envoyez 10 € (ou 12 € avec la tombola).</li><li>Mettez votre motif dans le libellé du virement.</li></ol>
       </div>
       <div class="pcard cashc">
         <h3>En espèces sur place</h3>
         <p>Choisissez « Espèces sur place » au moment de réserver : votre créneau est bloqué et l'équipe est prévenue.</p>
-        <p class="big">10 €</p>
+        <p class="big">10 € ou 12 €</p>
         <ol class="steps"><li>Réservez en choisissant « Espèces sur place ».</li><li>Venez à l'heure de votre créneau.</li><li>Réglez sur place, l'appoint est apprécié.</li></ol>
       </div>
     </div>
@@ -280,9 +303,9 @@ footer{text-align:center;font-size:14px;color:var(--mute);padding:20px 16px}
 <section class="band fidbd" id="fidelite" aria-labelledby="t-fid">
   <div class="wrap fidwrap">
     <div>
-      <h2 id="t-fid">Fidélité : -30 % sur votre prochain lavage</h2>
-      <div class="coupon"><b>-30 %</b><span>7 € au lieu de 10 €</span></div>
-      <p>Inscrivez-vous en une minute. Avant votre prochain lavage, vous recevrez par mail votre code promo nominatif : -30 % sur ce lavage.</p>
+      <h2 id="t-fid">Fidélité : -20 % sur votre prochain lavage</h2>
+      <div class="coupon"><b>-20 %</b><span>8 € au lieu de 10 €</span></div>
+      <p>Inscrivez-vous en une minute. Avant votre prochain lavage, vous recevrez par mail votre code promo nominatif : -20 % sur ce lavage.</p>
       <p class="note">Un code par personne, à votre nom, valable pour un lavage.</p>
     </div>
     <div class="fidcard" id="fid" aria-live="polite"></div>
@@ -294,8 +317,8 @@ footer{text-align:center;font-size:14px;color:var(--mute);padding:20px 16px}
     <h2 id="t-info">Infos pratiques</h2>
     <div class="grid">
       <div><h3>Où ?</h3><p>Salle des fêtes de Savignac-les-Églises (24420). <a href="https://www.google.com/maps/search/?api=1&query=Salle+des+f%C3%AAtes+Savignac-les-%C3%89glises">Voir sur la carte</a></p></div>
-      <div><h3>Comment ça se passe ?</h3><p>Réservez votre créneau, payez 10 € par Wero, virement ou en espèces sur place, puis arrivez 5 minutes en avance. Lavage extérieur uniquement.</p></div>
-      <div><h3>Paiement</h3><p>10 € par véhicule, par Wero (07 67 87 84 26), par virement ou en espèces sur place. Avec Wero ou le virement, la réservation est validée à réception du paiement. <a href="#paiement">Voir les moyens de paiement</a></p></div>
+      <div><h3>Comment ça se passe ?</h3><p>Choisissez votre formule et votre créneau, payez par Wero, virement ou en espèces sur place, puis arrivez 5 minutes en avance. Lavage extérieur uniquement.</p></div>
+      <div><h3>Paiement</h3><p>10 € le lavage, 12 € avec un ticket de tombola, par Wero (07 67 87 84 26), par virement ou en espèces sur place. Avec Wero ou le virement, la réservation est validée à réception du paiement. <a href="#paiement">Voir les moyens de paiement</a></p></div>
     </div>
   </div>
 </section>
@@ -317,7 +340,7 @@ const daysEl = document.getElementById("days"), slotsEl = document.getElementByI
 
 /* URL de l'application Web Google Apps Script */
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbwxA0nKy9RrJNx9NAFJbx_bm80QzgAmUWRSkorbLvDX9NRUCVmNrHshAHw3AgT1AydNJA/exec";
-let MAX = 3, PRIX = 10, DELAI = 12;
+let MAX = 3, PRIX = 10, DELAI = 12, PRIX_T = 12, TIRAGE = "vendredi 18 décembre à 18h00";
 let PAIEMENTS = ["Wero", "Virement", "Espèces sur place"];
 
 const CARS = {
@@ -363,6 +386,8 @@ async function loadCounts(){
       counts = j.counts;
       if(Number(j.max) > 0) MAX = Number(j.max);
       if(Number(j.prix) > 0) PRIX = Number(j.prix);
+      if(Number(j.prixTombola) > 0){ PRIX_T = Number(j.prixTombola); }
+      if(Number(j.tirage) > 0){ TIRAGE = new Date(Number(j.tirage)).toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"}).replace(":", "h"); }
       if(Number(j.delai) > 0){ DELAI = Number(j.delai); document.querySelectorAll(".delai").forEach(x => x.textContent = String(DELAI)); }
       if(Array.isArray(j.paiements) && j.paiements.length) PAIEMENTS = j.paiements.map(String);
       renderSlots(); if(slot && !done && !ticket.querySelector("#resa input:focus")) renderTicket();
@@ -375,7 +400,9 @@ const motifOf = (k,nom) => ("CW "+short(k)+" "+nom.trim().split(/\s+/).pop()).to
 const now = new Date();
 let day = (DAYS.find(d => new Date(d[0]+"T18:00:00") > now) || DAYS[0])[0];
 let slot = null, done = null;
-const blank = () => ({nom:"",telephone:"",email:"",marque:"",modele:"",couleur:"",autre:"",paiement:"",bon:""});
+const blank = () => ({nom:"",telephone:"",email:"",marque:"",modele:"",couleur:"",autre:"",paiement:"",bon:"",formule:""});
+const prixDe = f => f === "tombola" ? PRIX_T : PRIX;
+const FORMULE_TXT = f => f === "tombola" ? "Lavage + ticket de tombola" : "Lavage";
 let draft = blank();
 const isPast = (d,t) => new Date(d+"T"+t+":00") <= now;
 
@@ -403,7 +430,7 @@ function renderSlots(){
 function recap(k, montant){
   const [d,a] = k.split(" "), b = TIMES.find(t=>t[0]===a)[1];
   return `<dl><dt>Jour</dt><dd>${esc(LONG[d])}</dd><dt>Heure</dt><dd>${fmt(a)} – ${fmt(b)}</dd>
-    <dt>Lieu</dt><dd>Salle des fêtes de Savignac-les-Églises</dd><dt>Total</dt><dd>${montant} € · lavage extérieur</dd></dl>`;
+    <dt>Lieu</dt><dd>Salle des fêtes de Savignac-les-Églises</dd><dt>Total</dt><dd id="rtotal">${montant === null ? "choisissez votre formule" : montant + " €"}</dd></dl>`;
 }
 const opts = (list, sel, ph) => `<option value="">${ph}</option>` + list.map(v=>`<option${v===sel?" selected":""}>${esc(v)}</option>`).join("");
 function modelOptions(){
@@ -418,6 +445,8 @@ function renderTicket(msg){
     const lim = done.limite ? new Date(done.limite) : new Date(Date.now() + (done.delai || DELAI) * 3600000);
     const limTxt = lim.toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"});
     ticket.innerHTML = `<h3>${cash ? "Réservation enregistrée" : "Pré-réservation enregistrée"}, merci ${esc(done.nom.split(" ")[0])} !</h3>${recap(done.creneau, done.montant)}
+      <p class="note" style="margin:0 0 6px">Formule : <b>${esc(FORMULE_TXT(done.formule))}</b></p>
+      ${done.formule === "tombola" ? `<div class="ticketbox">${done.ticket ? `Votre ticket de tombola : <b class="num">${esc(done.ticket)}</b><br>` : ""}Tirage le ${esc(TIRAGE)}, parmi les réservations payées. ${done.email ? "Le gagnant est prévenu par mail." : "Sans email, nous vous appellerons si vous gagnez."}</div>` : ""}
       ${cash ? `<p class="cash"><b>Paiement en espèces sur place : ${done.montant} €.</b><br>Votre place est réservée et l'équipe BAAL B est prévenue. Réglez à votre arrivée, l'appoint est apprécié.</p>`
              : `<p class="cash"><b>En attente de paiement.</b> Votre place est bloquée jusqu'au ${esc(limTxt)}. Elle sera confirmée dès réception de votre paiement ; sans paiement dans ce délai, elle sera libérée.</p>
       <p>Payez ${done.montant} € par ${done.paiement === "Wero" ? "Wero" : "virement"}, avec ce motif :</p>
@@ -428,7 +457,7 @@ function renderTicket(msg){
         : `<p class="note"><b>${done.email ? "Le mail n'a pas pu partir." : "Pas d'email ?"}</b> Gardez ce récapitulatif (capture d'écran ou agenda).${cash ? "" : " Pour savoir si votre paiement est bien reçu, utilisez « Suivre votre réservation » avec votre numéro de téléphone."}</p>`}
       <a class="copy" href="${esc(gcalUrl(done))}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Ajouter à Google Agenda</a>
       <button class="copy" id="ics">Ajouter à mon agenda (iPhone, Outlook…)</button>
-      <a class="copy" href="#fidelite" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:6px 12px">Je veux me fidéliser : -30 % au prochain lavage</a>
+      <a class="copy" href="#fidelite" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:6px 12px">Je veux me fidéliser : -20 % au prochain lavage</a>
       <button class="copy" id="again">Réserver pour une autre voiture</button>`;
     return;
   }
@@ -437,11 +466,18 @@ function renderTicket(msg){
     return;
   }
   const pay = draft.paiement;
-  ticket.innerHTML = `<h3>Votre réservation</h3>${recap(slot, PRIX)}
+  ticket.innerHTML = `<h3>Votre réservation</h3>${recap(slot, draft.formule ? prixDe(draft.formule) : null)}
     <form class="f" id="resa" novalidate>
+      <fieldset>
+        <legend>Votre formule</legend>
+        <div class="fradios">
+          <label><input type="radio" name="formule" value="simple" ${draft.formule==="simple"?"checked":""}><span class="t"><b>Lavage</b><small>Lavage extérieur</small></span><span class="p">${PRIX} €</span></label>
+          <label><input type="radio" name="formule" value="tombola" ${draft.formule==="tombola"?"checked":""}><span class="t"><b>Lavage + ticket de tombola</b><small>Pour gagner votre prochain lavage offert · tirage le ${esc(TIRAGE)}</small></span><span class="p">${PRIX_T} €</span></label>
+        </div>
+      </fieldset>
       <label>Nom et prénom<input name="nom" autocomplete="name" required value="${esc(draft.nom)}"></label>
       <label>Téléphone<input name="telephone" type="tel" autocomplete="tel" inputmode="tel" required value="${esc(draft.telephone)}"></label>
-      <label>Email <span class="opt">facultatif, pour recevoir le récapitulatif</span><input name="email" type="email" autocomplete="email" inputmode="email" value="${esc(draft.email)}"></label>
+      <label>Email <span class="opt" id="emailhint">${draft.formule==="tombola" ? "conseillé : c'est par mail que le gagnant de la tombola est prévenu" : "facultatif, pour recevoir le récapitulatif"}</span><input name="email" type="email" autocomplete="email" inputmode="email" value="${esc(draft.email)}"></label>
       <fieldset>
         <legend>Votre véhicule</legend>
         <label>Marque<select name="marque">${opts([...Object.keys(CARS), OTHER_BRAND], draft.marque, "Choisir la marque")}</select></label>
@@ -483,6 +519,11 @@ ticket.addEventListener("change", e => {
     f.modele.disabled = !(draft.marque && draft.marque !== OTHER_BRAND);
   } else if(t.name === "modele" || t.name === "couleur"){
     draft[t.name] = t.value;
+  } else if(t.name === "formule"){
+    draft.formule = t.value;
+    const tot = document.getElementById("rtotal"); if(tot) tot.textContent = prixDe(draft.formule) + " €";
+    const h = document.getElementById("emailhint"); if(h) h.textContent = draft.formule === "tombola" ? "conseillé : c'est par mail que le gagnant de la tombola est prévenu" : "facultatif, pour recevoir le récapitulatif";
+    document.querySelectorAll(".fcard").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.formule === draft.formule)));
   } else if(t.name === "paiement"){
     draft.paiement = t.value;
     f.querySelector("button[type=submit]").textContent = t.value === "Espèces sur place" ? "Confirmer ma réservation (espèces sur place)" : "Réserver ce créneau";
@@ -492,6 +533,7 @@ ticket.addEventListener("change", e => {
 ticket.addEventListener("submit", async e => {
   e.preventDefault();
   const nom = draft.nom.trim(), tel = draft.telephone.replace(/[^\d+]/g,"");
+  if(!draft.formule) return renderTicket("Choisissez votre formule : lavage (" + PRIX + " €) ou lavage + ticket de tombola (" + PRIX_T + " €).");
   if(nom.length < 2) return renderTicket("Indiquez votre nom.");
   if(tel.length < 10) return renderTicket("Indiquez un numéro de téléphone valide.");
   if(!draft.marque) return renderTicket("Choisissez la marque de votre véhicule.");
@@ -500,12 +542,12 @@ ticket.addEventListener("submit", async e => {
   if(!draft.couleur) return renderTicket("Choisissez la couleur de votre véhicule.");
   if(!draft.paiement) return renderTicket("Choisissez votre mode de paiement.");
   if(draft.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(draft.email.trim())) return renderTicket("Vérifiez votre adresse email, ou laissez le champ vide.");
-  const data = {creneau: slot, nom, telephone: draft.telephone.trim(), vehicule: vehicleText(), paiement: draft.paiement, email: draft.email.trim(), motif: motifOf(slot, nom)};
+  const data = {creneau: slot, nom, telephone: draft.telephone.trim(), vehicule: vehicleText(), paiement: draft.paiement, email: draft.email.trim(), formule: draft.formule, motif: motifOf(slot, nom)};
   const btn = ticket.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Envoi…";
   const netlify = () => fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
       body: new URLSearchParams({"form-name":"reservation", ...data, creneau: label(slot)}).toString()});
   try{
-    let montant = PRIX, mail = false, limite = null, delai = DELAI;
+    let montant = prixDe(draft.formule), mail = false, limite = null, delai = DELAI, ticketNo = "";
     if(SHEET_URL){
       const r = await fetch(SHEET_URL, {method:"POST", body: JSON.stringify({...data, creneau: label(slot)})});
       const j = await r.json();
@@ -517,13 +559,22 @@ ticket.addEventListener("submit", async e => {
         throw 0;
       }
       if(j.montant) montant = j.montant;
-      mail = !!j.mail; limite = j.limite || null; if(j.delai) delai = j.delai;
+      mail = !!j.mail; limite = j.limite || null; if(j.delai) delai = j.delai; ticketNo = j.ticket || "";
       netlify().catch(()=>{});
     } else {
       const r = await netlify(); if(!r.ok) throw 0;
     }
-    done = {...data, montant, mail, limite, delai}; draft = blank(); renderSlots(); renderTicket();
+    done = {...data, montant, mail, limite, delai, ticket: ticketNo}; draft = blank(); document.querySelectorAll(".fcard").forEach(c => c.setAttribute("aria-pressed","false")); renderSlots(); renderTicket();
   }catch{ renderTicket("L'envoi n'a pas fonctionné. Réessayez, ou contactez-nous au 07 67 87 84 26."); }
+});
+
+/* ---------- Choix de formule depuis les cartes ---------- */
+document.querySelector(".formules").addEventListener("click", e => {
+  const c = e.target.closest(".fcard"); if(!c) return;
+  draft.formule = c.dataset.formule; done = null;
+  document.querySelectorAll(".fcard").forEach(x => x.setAttribute("aria-pressed", String(x === c)));
+  if(slot) renderTicket();
+  document.querySelector(".step").scrollIntoView({behavior:"smooth", block:"start"});
 });
 
 /* ---------- Suivi par téléphone ---------- */
@@ -538,7 +589,7 @@ document.getElementById("trackform").addEventListener("submit", async e => {
   try{
     const r = await fetch(SHEET_URL + "?tel=" + encodeURIComponent(tel)); const j = await r.json();
     const list = Array.isArray(j.reservations) ? j.reservations : [];
-    trackRes.innerHTML = list.length ? `<ul class="tracklist">${list.map(x => { const [k,t] = STATUS_TXT(String(x.statut)); return `<li class="${k}"><b>${esc(x.creneau)}</b><span>${esc(t)}</span>${k==="wait" && x.motif ? `<span class="opt">Motif : ${esc(x.motif)} · ${esc(x.montant)} €</span>` : ""}</li>`; }).join("")}</ul>`
+    trackRes.innerHTML = list.length ? `<ul class="tracklist">${list.map(x => { const [k,t] = STATUS_TXT(String(x.statut)); return `<li class="${k}"><b>${esc(x.creneau)}</b><span>${esc(t)}</span>${x.formule ? `<span class="opt">${esc(x.formule)}${x.ticket ? " · ticket " + esc(x.ticket) : ""}</span>` : ""}${k==="wait" && x.motif ? `<span class="opt">Motif : ${esc(x.motif)} · ${esc(x.montant)} €</span>` : ""}</li>`; }).join("")}</ul>`
       : `<p class="note">Aucune réservation trouvée avec ce numéro.</p>`;
   }catch{ trackRes.innerHTML = `<p class="err" role="alert">La recherche n'a pas fonctionné. Réessayez dans un instant.</p>`; }
 });
@@ -580,12 +631,12 @@ const METIERS = ["Commerçant(e)","Artisan","Agriculteur / viticulteur","Enseign
 function renderFid(msg){
   if(fid.code){
     fidEl.innerHTML = `<h3 style="margin:0 0 8px">${fid.deja ? "Vous êtes déjà inscrit(e) !" : "C'est fait, merci " + esc(fid.nom.trim().split(/\s+/)[0]) + " !"}</h3>
-      <p class="cash"><b>Vous recevrez un mail avant votre prochain lavage</b> avec votre code promo nominatif : -30 % sur ce lavage, soit 7 € au lieu de 10 €.</p>
+      <p class="cash"><b>Vous recevrez un mail avant votre prochain lavage</b> avec votre code promo nominatif : -20 % sur ce lavage, soit 8 € au lieu de 10 €.</p>
       <p class="note">Il sera envoyé à ${esc(fid.email.trim())}. Pensez à vérifier vos courriers indésirables.</p>`;
     return;
   }
   if(!fid.open){
-    fidEl.innerHTML = `<h3 style="margin:0 0 8px">Votre bon -30 %</h3><p class="empty">Quelques infos et c'est fait.</p>
+    fidEl.innerHTML = `<h3 style="margin:0 0 8px">Votre bon -20 %</h3><p class="empty">Quelques infos et c'est fait.</p>
       <button class="pay" id="fid-open">Je veux me fidéliser</button>`;
     return;
   }
